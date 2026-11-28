@@ -1,0 +1,50 @@
+/* Hayes Meekins */
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.75);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem;
+    z-index: 1000;
+    overflow-y: auto;
+}
+
+.modal {
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modal h2 {
+    color: var(--color-error);
+}
+
+.warning {
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+    margin: 0 0 1.5rem;
+}
+
+.deleteButton {
+    background-color: var(--color-error);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 0.6rem 1rem;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.deleteButton:hover:not(:disabled) {
+    transform: translateY(-2px);
+}
+
+.deleteButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

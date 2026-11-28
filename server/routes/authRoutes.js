@@ -59,6 +59,6 @@ router.post(
 );
 
 router.put("/password", requireAuth, changePassword);
-router.delete("/delete-account", requireAuth, deleteAccount);
+router.delete("/account", requireAuth, deleteAccount);
 
 module.exports = router;

@@ -1,12 +1,15 @@
 // Hayes Meekins
 
 import { useCurrentUser } from "../../hooks/useCurrentUser";
+import { useState } from "react";
+import DeleteAccountForm from "../../components/AuthForms/DeleteAccountForm";
 import ProfilePictureUpload from "../../components/ProfilePictureUpload/ProfilePictureUpload";
 import Button from "../../components/Button/Button";
 import styles from "./Account.module.css";
 
 function Account() {
     const { user, loading } = useCurrentUser();
+    const [showDeleteForm, setShowDeleteForm] = useState(false);
 
     if (loading) {
         return <p>Loading account...</p>;
@@ -47,7 +50,7 @@ function Account() {
                         <button
                             type="button"
                             className={styles.deleteButton}
-                            disabled
+                            onClick={() => setShowDeleteForm(true)}
                         >
                             Delete Account
                         </button>
@@ -64,6 +67,11 @@ function Account() {
                     Your recent reviews will appear here.
                 </p>
             </section>
+            {showDeleteForm && (
+                <DeleteAccountForm
+                    onClose={() => setShowDeleteForm(false)}
+                />
+            )}
         </div>
     );
 }
