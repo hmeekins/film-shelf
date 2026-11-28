@@ -2,14 +2,19 @@
 
 import { useCurrentUser } from "../../hooks/useCurrentUser";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import DeleteAccountForm from "../../components/AuthForms/DeleteAccountForm";
 import ProfilePictureUpload from "../../components/ProfilePictureUpload/ProfilePictureUpload";
 import Button from "../../components/Button/Button";
 import styles from "./Account.module.css";
 
 function Account() {
-    const { user, loading } = useCurrentUser();
+    const { user, loading, logout } = useCurrentUser();
+    const navigate = useNavigate();
+
     const [showDeleteForm, setShowDeleteForm] = useState(false);
+    const [logoutError, setLogoutError] = useState("");
+    const [loggingOut, setLoggingOut] = useState(false);
 
     if (loading) {
         return <p>Loading account...</p>;
@@ -17,6 +22,23 @@ function Account() {
 
     if (!user) {
         return <p>Please log in to view your account.</p>;
+    }
+
+    async function handleLogout() {
+        setLogoutError("");
+
+        try {
+            setLoggingOut(true);
+
+            await logout();
+
+            navigate("/", { replace: true });
+
+        } catch (error) {
+            setLogoutError("Unable to log out");
+        } finally {
+            setLoggingOut(false);
+        }
     }
 
     return (
@@ -29,6 +51,18 @@ function Account() {
                         <h1>{user.username}</h1>
                         <p>FilmShelf Member</p>
                     </div>
+
+                    <Button
+                        onClick={handleLogout}
+                        disabled={loggingOut}
+                    >
+                        {loggingOut ? "Logging Out..." : "Log Out"}
+                    </Button>
+                    {logoutError && (
+                        <p className={styles.error}>
+                            {logoutError}
+                        </p>
+                    )}
                 </div>
 
                 <div className={styles.accountInfo}>
@@ -58,15 +92,6 @@ function Account() {
                 </div>
             </div>
 
-            <section className={styles.reviews}>
-                <div className={styles.sectionHeader}>
-                    <h2>Recent Reviews</h2>
-                </div>
-
-                <p className={styles.emptyReviews}>
-                    Your recent reviews will appear here.
-                </p>
-            </section>
             {showDeleteForm && (
                 <DeleteAccountForm
                     onClose={() => setShowDeleteForm(false)}
