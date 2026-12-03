@@ -3,9 +3,11 @@
 require("dotenv").config();
 
 const mongoose = require("mongoose");
+const bcrypt = require("bcrypt");
 const connectDB = require("./models/db");
 const Movie = require("./models/Movie");
 const Review = require("./models/Review");
+const User = require("./models/User");
 const { getTmdbMovie } = require("./services/tmdbService");
 
 const movieIds = [
@@ -21,9 +23,6 @@ async function seedDatabase() {
     try {
         await connectDB();
 
-        await Review.deleteMany({});
-        await Movie.deleteMany({});
-
         const movies = await Promise.all(
             movieIds.map(async (tmdbId) => {
                 const tmdbMovie = await getTmdbMovie(tmdbId);
@@ -36,20 +35,46 @@ async function seedDatabase() {
             })
         );
 
+        await User.deleteMany({});
+        await Movie.deleteMany({});
+
+        const hashedPassword = await bcrypt.hash("Password123", 10);
+
+        const users = await User.insertMany([
+            {
+                username: "filmfan",
+                email: "filmfan@example.com",
+                password: hashedPassword
+            },
+            {
+                username: "moviebuff",
+                email: "moviebuff@example.com",
+                password: hashedPassword
+            },
+            {
+                username: "cinemalover",
+                email: "cinemalover@example.com",
+                password: hashedPassword
+            }
+        ]);
+
         const insertedMovies = await Movie.insertMany(movies);
 
         const reviews = [
             {
+                user: users[0]._id,
                 movie: insertedMovies[0]._id,
                 rating: 5,
                 comment: "One of my favorite movies. Great performances and an unforgettable ending."
             },
             {
+                user: users[1]._id,
                 movie: insertedMovies[0]._id,
                 rating: 4,
                 comment: "Really interesting story with a lot to think about."
             },
             {
+                user: users[2]._id,
                 movie: insertedMovies[1]._id,
                 rating: 5,
                 comment: "An incredible superhero crossover with an amazing villain."

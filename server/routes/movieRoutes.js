@@ -1,13 +1,14 @@
 // Hayes Meekins
 
 const express = require("express");
+const requireAuth = require("../middleware/requireAuth");
 const router = express.Router();
 
 const { 
     getMovies, 
+    getMyMovies,
     getMovieById, 
-    createMovie, 
-    deleteMovie 
+    createMovie
 } = require("../controllers/movieController.js");
 
 const { body } = require("express-validator");
@@ -17,8 +18,8 @@ const validateMovie = [
 ];
 
 router.get("/", getMovies);
+router.get("/my-movies", requireAuth, getMyMovies);
 router.get("/:id", getMovieById);
 router.post("/", validateMovie, createMovie);
-router.delete("/:id", deleteMovie);
 
 module.exports = router;

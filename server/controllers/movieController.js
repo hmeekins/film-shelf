@@ -14,6 +14,24 @@ async function getMovies(req, res, next) {
     }
 }
 
+async function getMyMovies(req, res, next) {
+    try {
+        const reviews = await Review.find({
+            user: req.session.userId
+        })
+            .populate("movie")
+            .sort({ createdAt: -1 });
+
+        const movies = reviews
+            .map(review => review.movie)
+            .filter(movie => movie !== null);
+
+        res.status(200).json(movies);
+    } catch (error) {
+        next(error);
+    }
+}
+
 async function getMovieById(req, res, next) {
     try {
         const movie = await Movie.findById(req.params.id);
@@ -81,6 +99,7 @@ async function deleteMovie(req, res, next) {
 
 module.exports = {
     getMovies,
+    getMyMovies,
     getMovieById,
     createMovie,
     deleteMovie
