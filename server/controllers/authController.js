@@ -4,6 +4,8 @@ const bcrypt = require("bcrypt");
 const fs = require("fs/promises");
 const path = require("path");
 const User = require("../models/User");
+const Review = require("../models/Review");
+const Movie = require("../models/Movie");
 
 async function register(req, res, next) {
     try {
@@ -266,12 +268,10 @@ async function deleteAccount(req, res, next) {
     try {
         const { username, password } = req.body;
 
-        if (
-            typeof username !== "string" ||
+        if (typeof username !== "string" ||
             typeof password !== "string" ||
             !username.trim() ||
-            !password
-        ) {
+            !password) {
             return res.status(400).json({
                 message: "Username and password are required"
             });
@@ -302,6 +302,24 @@ async function deleteAccount(req, res, next) {
             });
         }
 
+        const reviews = await Review.find({ user: user._id });
+
+        for (const review of reviews) {
+            const deletedReview = await Review.findOneAndDelete({
+                _id: review._id,
+                user: user._id
+            });
+
+            if (deletedReview) {
+                await Movie.findByIdAndUpdate(deletedReview.movie, {
+                    $inc: {
+                        reviewSum: -deletedReview.rating,
+                        reviewAmount: -1
+                    }
+                });
+            }
+        }
+
         await User.findByIdAndDelete(user._id);
 
         await deleteProfilePicture(user.profilePicture);
@@ -314,6 +332,7 @@ async function deleteAccount(req, res, next) {
             res.clearCookie("connect.sid");
             res.status(204).end();
         });
+
     } catch (error) {
         next(error);
     }
