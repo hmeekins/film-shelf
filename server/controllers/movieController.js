@@ -2,6 +2,7 @@
 
 const Movie = require("../models/Movie");
 const Review = require("../models/Review");
+const Watchlist = require("../models/Watchlist");
 const { getTmdbMovie } = require("../services/tmdbService");
 const { validationResult } = require("express-validator");
 
@@ -61,7 +62,7 @@ async function createMovie(req, res, next) {
         if (existingMovie) {
             return res.status(200).json(existingMovie);
         }
-        
+
         const tmdbMovie = await getTmdbMovie(tmdbId);
 
         const movie = await Movie.findOneAndUpdate(
@@ -97,6 +98,7 @@ async function deleteMovie(req, res, next) {
 
         await Review.deleteMany({ movie: movie._id });
         await Movie.findByIdAndDelete(movie._id);
+        await Watchlist.deleteMany({ movie: movie._id });
 
         res.status(200).json({ message: "Movie deleted successfully" });
     } catch (error) {

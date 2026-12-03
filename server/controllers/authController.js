@@ -6,6 +6,7 @@ const path = require("path");
 const User = require("../models/User");
 const Review = require("../models/Review");
 const Movie = require("../models/Movie");
+const Watchlist = require("../models/Watchlist");
 
 async function register(req, res, next) {
     try {
@@ -320,8 +321,9 @@ async function deleteAccount(req, res, next) {
             }
         }
 
-        await User.findByIdAndDelete(user._id);
+        await Watchlist.deleteMany({ user: user._id });
 
+        await User.findByIdAndDelete(user._id);
         await deleteProfilePicture(user.profilePicture);
 
         req.session.destroy((error) => {
