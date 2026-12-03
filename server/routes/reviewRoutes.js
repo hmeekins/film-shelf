@@ -1,6 +1,7 @@
 // Hayes Meekins
 
 const express = require("express");
+const requireAuth = require("../middleware/requireAuth");
 const { body } = require("express-validator");
 const { 
     getReviews, 
@@ -39,8 +40,8 @@ const updateReviewValidationRules = [
 router.get("/", getReviews);
 router.get("/:id", getReviewById);
 router.get("/tmdb/:tmdbId", getReviewData);
-router.post("/", reviewValidationRules, createReview);
-router.put("/:id", updateReviewValidationRules, updateReview);
-router.delete("/:id", deleteReview);
+router.post("/", requireAuth, reviewValidationRules, createReview);
+router.put("/:id", requireAuth, updateReviewValidationRules, updateReview);
+router.delete("/:id", requireAuth, deleteReview);
 
 module.exports = router;
