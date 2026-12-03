@@ -1,6 +1,7 @@
 // Hayes Meekins
 
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute";
 import Layout from "./components/Layout/Layout";
 import Home from "./pages/Home/Home";
 import MyMovies from "./pages/MyMovies/MyMovies";
@@ -16,12 +17,24 @@ function App() {
             <Routes>
                 <Route element={<Layout />}>
                     <Route path="/" element={<Home />} />
-                    <Route path="/movies" element={<MyMovies />} />
+                    <Route path="/movies" element={
+                        <ProtectedRoute>
+                            <MyMovies />
+                        </ProtectedRoute>
+                    } />
                     <Route path="/auth" element={<Auth />} />
                     <Route path="/browse" element={<Browse />} />
                     <Route path="/movies/tmdb/:tmdbId" element={<MovieDetails />} />
-                    <Route path="/account" element={<Account />} />
-                    <Route path="/account/change-password" element={<ChangePassword />} />
+                    <Route path="/account" element={
+                        <ProtectedRoute>
+                            <Account />
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/account/change-password" element={
+                        <ProtectedRoute>
+                            <ChangePassword />
+                        </ProtectedRoute>
+                    } />
                 </Route>
             </Routes>
         </BrowserRouter>

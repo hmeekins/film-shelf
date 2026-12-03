@@ -1,12 +1,26 @@
 // Hayes Meekins
 
 import { useState } from "react";
+import { useNavigate, Navigate } from "react-router-dom";
+import { useCurrentUser } from "../../hooks/useCurrentUser";
 import Button from "../Button/Button";
 import styles from "./ReviewForm.module.css";
 
 function ReviewForm({movieTitle, review = null, onClose, onSubmit, submitting, error}) {
+    const { user, loading } = useCurrentUser();
+
     const [rating, setRating] = useState(review?.rating ?? 0);
     const [comment, setComment] = useState(review?.comment ?? "");
+    
+    const navigate = useNavigate();
+
+    if (loading) {
+        return null;
+    }
+
+    if (!user) {
+        return <Navigate to="/auth?mode=signup" replace />;
+    }
 
     async function handleSubmit(event) {
         event.preventDefault();
@@ -37,7 +51,7 @@ function ReviewForm({movieTitle, review = null, onClose, onSubmit, submitting, e
                         onClick={onClose}
                         aria-label="Close review panel"
                     >
-                        ×
+                        x
                     </button>
                 </div>
 

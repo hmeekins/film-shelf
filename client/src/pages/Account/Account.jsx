@@ -9,20 +9,12 @@ import Button from "../../components/Button/Button";
 import styles from "./Account.module.css";
 
 function Account() {
-    const { user, loading, logout } = useCurrentUser();
+    const { user, logout } = useCurrentUser();
     const navigate = useNavigate();
 
     const [showDeleteForm, setShowDeleteForm] = useState(false);
     const [logoutError, setLogoutError] = useState("");
     const [loggingOut, setLoggingOut] = useState(false);
-
-    if (loading) {
-        return <p>Loading account...</p>;
-    }
-
-    if (!user) {
-        return <p>Please log in to view your account.</p>;
-    }
 
     async function handleLogout() {
         setLogoutError("");
