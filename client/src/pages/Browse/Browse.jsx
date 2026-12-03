@@ -2,6 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { API_URL } from "../../config";
+import { useNavigate } from "react-router-dom";
+import { useCurrentUser } from "../../hooks/useCurrentUser";
+import {
+    getWatchlist,
+    addToWatchlist,
+    removeFromWatchlist
+} from "../../services/watchlistService";
 import Search from "../../components/Search/Search";
 import MovieCard from "../../components/MovieCard/MovieCard";
 import styles from "./Browse.module.css";
@@ -14,6 +21,12 @@ function Browse() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [searchQuery, setSearchQuery] = useState("");
+    const { user, loading: userLoading } = useCurrentUser();
+    const [watchlist, setWatchlist] = useState([]);
+    const [watchlistLoading, setWatchlistLoading] = useState(true);
+    const [watchlistError, setWatchlistError] = useState("");
+
+    const navigate = useNavigate();
 
     function handleSearch(query) {
         setPage(1);
@@ -60,6 +73,74 @@ function Browse() {
         return () => controller.abort();
     }, [page, searchQuery]);
 
+    useEffect(() => {
+        if (userLoading) {
+            return;
+        }
+
+        let cancelled = false;
+
+        setWatchlistLoading(true);
+        setWatchlistError("");
+        setWatchlist([]);
+
+        async function loadWatchlist() {
+            try {
+                if (user) {
+                    const data = await getWatchlist();
+
+                    if (!cancelled) {
+                        setWatchlist(data);
+                    }
+                }
+            } catch (error) {
+                if (!cancelled) {
+                    setWatchlistError(error.message);
+                }
+            } finally {
+                if (!cancelled) {
+                    setWatchlistLoading(false);
+                }
+            }
+        }
+
+        loadWatchlist();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [user, userLoading]);
+
+    async function handleWatchlistChange(movie) {
+        if (!user) {
+            navigate("/auth?mode=signup");
+            return;
+        }
+
+        const existingMovie = watchlist.find(
+            item => item.tmdbId === movie.id
+        );
+
+        if (existingMovie) {
+            await removeFromWatchlist(existingMovie._id);
+
+            setWatchlist(prev =>
+                prev.filter(item => item._id !== existingMovie._id)
+            );
+        } else {
+            const entry = await addToWatchlist(movie.id);
+
+            setWatchlist(prev => [
+                ...prev,
+                {
+                    _id: entry.movie,
+                    tmdbId: movie.id
+                }
+            ]);
+        }
+    }
+
+
     return (
         <section className={styles.browse}>
             <h1>Browse Movies</h1>
@@ -67,12 +148,24 @@ function Browse() {
 
             {loading && <p>Loading movies...</p>}
             {error && <p role="alert">{error}</p>}
-
+            {watchlistError && <p role="alert">{watchlistError}</p>}
             {!loading && !error && (
                 <>
                     <div className={styles.grid}>
                         {movies.map((movie) => (
-                             <MovieCard key={movie.id} movie={movie} />
+                             <MovieCard 
+                                key={movie.id} 
+                                movie={movie} 
+                                inWatchlist={watchlist.some(
+                                    item => item.tmdbId === movie.id
+                                )}
+                                onWatchlistChange={
+                                    userLoading || watchlistLoading || watchlistError
+                                        ? undefined
+                                        : handleWatchlistChange
+                                }
+                            />
+                            
                         ))}
                     </div>
 

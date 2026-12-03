@@ -10,6 +10,7 @@ import Browse from "./pages/Browse/Browse";
 import MovieDetails from "./pages/MovieDetails/MovieDetails";
 import Account from "./pages/Account/Account";
 import ChangePassword from "./pages/ChangePassword/ChangePassword";
+import Watchlist from "./pages/Watchlist/Watchlist";
 
 function App() {
     return (
@@ -20,6 +21,11 @@ function App() {
                     <Route path="/movies" element={
                         <ProtectedRoute>
                             <MyMovies />
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/watchlist" element={
+                        <ProtectedRoute>
+                            <Watchlist />
                         </ProtectedRoute>
                     } />
                     <Route path="/auth" element={<Auth />} />
