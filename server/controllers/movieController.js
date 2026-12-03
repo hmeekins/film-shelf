@@ -55,6 +55,13 @@ async function createMovie(req, res, next) {
         }
 
         const tmdbId = Number(req.body.tmdbId);
+
+        const existingMovie = await Movie.findOne({ tmdbId });
+
+        if (existingMovie) {
+            return res.status(200).json(existingMovie);
+        }
+        
         const tmdbMovie = await getTmdbMovie(tmdbId);
 
         const movie = await Movie.findOneAndUpdate(
