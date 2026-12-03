@@ -19,7 +19,12 @@ function MyMovies() {
     useEffect(() => {
         async function loadMovies() {
             try {
-                const response = await fetch(`${API_URL}/api/movies`);
+                const response = await fetch(
+                    `${API_URL}/api/movies/my-movies`,
+                    {
+                        credentials: "include"
+                    }
+                );
 
                 if (!response.ok) {
                     throw new Error("Failed to load movies");

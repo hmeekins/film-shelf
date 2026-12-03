@@ -8,6 +8,7 @@ export async function submitReview(tmdbId, rating, comment) {
         headers: {
             "Content-Type": "application/json"
         },
+        credentials: "include",
         body: JSON.stringify({ tmdbId: Number(tmdbId) })
     });
 
@@ -22,6 +23,7 @@ export async function submitReview(tmdbId, rating, comment) {
         headers: {
             "Content-Type": "application/json"
         },
+        credentials: "include",
         body: JSON.stringify({
             movie: movie._id,
             rating,

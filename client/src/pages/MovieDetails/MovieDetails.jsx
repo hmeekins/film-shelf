@@ -4,12 +4,15 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { API_URL } from "../../config";
 import { submitReview } from "../../services/reviewService";
+import { useCurrentUser } from "../../hooks/useCurrentUser";
 import Button from "../../components/Button/Button";
 import ReviewForm from "../../components/ReviewForm/ReviewForm";
+import ProfilePicture from "../../components/ProfilePicture/ProfilePicture";
 import styles from "./MovieDetails.module.css";
 
 function MovieDetails() {
     const { tmdbId } = useParams();
+    const { user, loading: userLoading } = useCurrentUser();
 
     const [movie, setMovie] = useState(null);
     const [reviewData, setReviewData] = useState(null);
@@ -19,6 +22,16 @@ function MovieDetails() {
     const [editingReview, setEditingReview] = useState(null);
     const [submitting, setSubmitting] = useState(false);
     const [reviewError, setReviewError] = useState("");
+
+    const reviews = reviewData?.reviews ?? [];
+
+    const myReview = user
+        ? reviews.find(review => review.user?._id === user.id) ?? null
+        : null;
+
+    const communityReviews = reviews.filter(
+        review => review._id !== myReview?._id
+    );
 
     useEffect(() => {
         async function fetchMovie() {
@@ -93,6 +106,7 @@ function MovieDetails() {
                     headers: {
                         "Content-Type": "application/json"
                     },
+                    credentials: "include",
                     body: JSON.stringify({ rating, comment })
                 }
             );
@@ -111,8 +125,6 @@ function MovieDetails() {
     }
 
     async function handleDeleteReview() {
-        const myReview = reviewData?.reviews?.[0];
-
         if (!myReview) {
             return;
         }
@@ -128,7 +140,8 @@ function MovieDetails() {
             const response = await fetch(
                 `${API_URL}/api/reviews/${myReview._id}`,
                 {
-                    method: "DELETE"
+                    method: "DELETE",
+                    credentials: "include"
                 }
             );
 
@@ -155,8 +168,6 @@ function MovieDetails() {
     if (!movie) {
         return <p className={styles.message}>Movie not found.</p>;
     }
-
-    const myReview = reviewData?.reviews?.[0] ?? null;
 
     const posterUrl = movie.posterPath
         ? `https://image.tmdb.org/t/p/w500${movie.posterPath}`
@@ -227,14 +238,16 @@ function MovieDetails() {
                         )}
                     </div>
 
-                    <Button
-                        onClick={() => {
-                            setReviewError("");
-                            setShowReviewForm(true);
-                        }}
-                    >
-                        Write a Review
-                    </Button>
+                    {!userLoading && !myReview && (
+                        <Button
+                            onClick={() => {
+                                setReviewError("");
+                                setShowReviewForm(true);
+                            }}
+                        >
+                            Write a Review
+                        </Button>
+                    )}
                 </div>
             </div>
 
@@ -278,28 +291,45 @@ function MovieDetails() {
             <div className={styles.reviews}>
                 <h2>User Reviews</h2>
 
-                {reviewData?.reviews?.length > 0 ? (
-                    reviewData.reviews.map((review) => (
+                {communityReviews.length > 0 ? (
+                    communityReviews.map((review) => (
                         <div
                             key={review._id}
                             className={styles.review}
                         >
+                            <div className={styles.reviewHeader}>
+                                <ProfilePicture
+                                    user={review.user}
+                                    size={40}
+                                />
+
+                                <div className={styles.reviewerInfo}>
+                                    <strong>
+                                        {review.user?.username || "Unknown User"}
+                                    </strong>
+
+                                    <span className={styles.reviewDate}>
+                                        {new Date(
+                                            review.createdAt
+                                        ).toLocaleDateString()}
+                                    </span>
+                                </div>
+                            </div>
+
                             <p className={styles.reviewRating}>
                                 {"★".repeat(review.rating)}
                                 {"☆".repeat(5 - review.rating)}
                             </p>
 
                             <p>{review.comment}</p>
-
-                            <span className={styles.reviewDate}>
-                                {new Date(
-                                    review.createdAt
-                                ).toLocaleDateString()}
-                            </span>
                         </div>
                     ))
                 ) : (
-                    <p>No reviews yet. Be the first to review!</p>
+                    <p>
+                        {myReview
+                            ? "No other reviews yet."
+                            : "No reviews yet. Be the first to review!"}
+                    </p>
                 )}
             </div>
 
