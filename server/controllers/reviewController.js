@@ -6,7 +6,10 @@ const { validationResult } = require("express-validator");
 
 async function getReviews(req, res, next) {
     try {
-        const reviews = await Review.find().populate("movie", "tmdbId");
+        const reviews = await Review.find()
+            .populate("movie", "tmdbId")
+            .populate("user", "username profilePicture");
+
         res.status(200).json(reviews);
     } catch (error) {
         next(error);
@@ -16,7 +19,8 @@ async function getReviews(req, res, next) {
 async function getReviewById(req, res, next) {
     try {
         const review = await Review.findById(req.params.id)
-            .populate("movie", "tmdbId");
+            .populate("movie", "tmdbId")
+            .populate("user", "username profilePicture");
 
         if (!review) {
             return res.status(404).json({ message: "Review not found" });
@@ -49,6 +53,7 @@ async function getReviewData(req, res, next) {
         }
 
         const reviews = await Review.find({ movie: movie._id })
+            .populate("user", "username profilePicture")
             .sort({ createdAt: -1 });
 
         const averageRating = movie.reviewAmount > 0
@@ -75,13 +80,31 @@ async function createReview(req, res, next) {
             return res.status(400).json({ errors: errors.array() });
         }
 
-        const movie = await Movie.findById(req.body.movie);
+        const { movie: movieId, rating, comment } = req.body;
+
+        const movie = await Movie.findById(movieId);
 
         if (!movie) {
             return res.status(404).json({ message: "Movie not found" });
         }
 
-        const review = await Review.create(req.body);
+        const existingReview = await Review.findOne({
+            user: req.session.userId,
+            movie: movie._id
+        });
+
+        if (existingReview) {
+            return res.status(409).json({
+                message: "You have already reviewed this movie"
+            });
+        }
+
+        const review = await Review.create({
+            user: req.session.userId,
+            movie: movie._id,
+            rating,
+            comment
+        });
 
         await Movie.findByIdAndUpdate(movie._id, {
             $inc: { reviewSum: review.rating, reviewAmount: 1 }
@@ -107,6 +130,12 @@ async function updateReview(req, res, next) {
             return res.status(404).json({ message: "Review not found" });
         }
 
+        if (review.user?.toString() !== req.session.userId.toString()) {
+            return res.status(403).json({
+                message: "You do not own this review"
+            });
+        }
+
         const ratingDifference = req.body.rating - review.rating;
 
         review.rating = req.body.rating;
@@ -127,14 +156,32 @@ async function updateReview(req, res, next) {
 
 async function deleteReview(req, res, next) {
     try {
-        const review = await Review.findByIdAndDelete(req.params.id);
+        const review = await Review.findById(req.params.id);
 
         if (!review) {
             return res.status(404).json({ message: "Review not found" });
         }
 
-        await Movie.findByIdAndUpdate(review.movie, {
-            $inc: { reviewSum: -review.rating, reviewAmount: -1 }
+        if (review.user?.toString() !== req.session.userId.toString()) {
+            return res.status(403).json({
+                message: "You do not own this review"
+            });
+        }
+
+        const deletedReview = await Review.findOneAndDelete({
+            _id: review._id,
+            user: req.session.userId
+        });
+
+        if (!deletedReview) {
+            return res.status(404).json({ message: "Review not found" });
+        }
+
+        await Movie.findByIdAndUpdate(deletedReview.movie, {
+            $inc: {
+                reviewSum: -deletedReview.rating,
+                reviewAmount: -1
+            }
         });
 
         res.status(200).json({ message: "Review deleted successfully" });
