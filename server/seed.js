@@ -36,6 +36,7 @@ async function seedDatabase() {
         );
 
         await User.deleteMany({});
+        await Review.deleteMany({});
         await Movie.deleteMany({});
 
         const hashedPassword = await bcrypt.hash("Password123", 10);

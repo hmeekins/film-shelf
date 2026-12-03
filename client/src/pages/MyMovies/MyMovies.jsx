@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { API_URL } from "../../config";
 import { useNavigate } from "react-router-dom";
 import Shelf from "../../components/Shelf/Shelf";
+import Button from "../../components/Button/Button";
 import styles from "./MyMovies.module.css";
 
 function MyMovies() {
@@ -42,25 +43,28 @@ function MyMovies() {
         loadMovies();
     }, []);
 
-    if (loading) {
-        return <p>Loading movies...</p>;
-    }
-
-    if (error) {
-        return <p role="alert">{error}</p>;
-    }
-
-    if (movies.length === 0) {
-        return <p>No movies yet.</p>;
-    }
-
     return (
         <div className={styles.myMovies}>
             <h1 className={styles.heading}>My Collection</h1>
-            <Shelf
-                movies={movies}
-                movieBehaviour={handleMovieClick}
-            />
+
+            {loading && <p>Loading movies...</p>}
+            {error && <p role="alert">{error}</p>}
+
+            {!loading && !error && (
+                movies.length === 0 ? (
+                    <div className={styles.empty}>
+                        <p>You haven't reviewed any movies yet.</p>
+                        <Button to="/browse">
+                            Browse Movies
+                        </Button>
+                    </div>
+                ) : (
+                    <Shelf
+                        movies={movies}
+                        movieBehaviour={handleMovieClick}
+                    />
+                )
+            )}
         </div>
     );
 }
