@@ -28,9 +28,21 @@ async function register(req, res, next) {
             });
         }
 
-        if (!email.trim() || password.length < 8) {
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+
+        if (!emailPattern.test(email.trim())) {
             return res.status(400).json({
-                message: "Enter an email and a password of at least 8 characters"
+                message: "Enter a valid email address"
+            });
+        }
+
+        if (
+            !passwordPattern.test(password) ||
+            Buffer.byteLength(password, "utf8") > 72
+        ) {
+            return res.status(400).json({
+                message: "Password does not meet requirements"
             });
         }
 

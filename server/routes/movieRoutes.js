@@ -20,6 +20,6 @@ const validateMovie = [
 router.get("/", getMovies);
 router.get("/my-movies", requireAuth, getMyMovies);
 router.get("/:id", getMovieById);
-router.post("/", validateMovie, createMovie);
+router.post("/", requireAuth, validateMovie, createMovie);
 
 module.exports = router;
