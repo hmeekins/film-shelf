@@ -1,7 +1,7 @@
 // Hayes Meekins
 
 import { useState } from "react";
-import { useNavigate, Navigate } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import { useCurrentUser } from "../../hooks/useCurrentUser";
 import Button from "../Button/Button";
 import styles from "./ReviewForm.module.css";
@@ -11,8 +11,6 @@ function ReviewForm({movieTitle, review = null, onClose, onSubmit, submitting, e
 
     const [rating, setRating] = useState(review?.rating ?? 0);
     const [comment, setComment] = useState(review?.comment ?? "");
-    
-    const navigate = useNavigate();
 
     if (loading) {
         return null;

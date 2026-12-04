@@ -1,24 +1,12 @@
 // Hayes Meekins
 
 import { API_URL } from "../config";
+import { findOrCreateMovie } from "./movieService";
 
 export async function submitReview(tmdbId, rating, comment) {
-    const movieResponse = await fetch(`${API_URL}/api/movies`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        credentials: "include",
-        body: JSON.stringify({ tmdbId: Number(tmdbId) })
-    });
+    const movie = await findOrCreateMovie(Number(tmdbId));
 
-    if (!movieResponse.ok) {
-        throw new Error("Failed to save movie");
-    }
-
-    const movie = await movieResponse.json();
-
-    const reviewResponse = await fetch(`${API_URL}/api/reviews`, {
+    const response = await fetch(`${API_URL}/api/reviews`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -31,9 +19,11 @@ export async function submitReview(tmdbId, rating, comment) {
         })
     });
 
-    if (!reviewResponse.ok) {
-        throw new Error("Failed to submit review");
+    if (!response.ok) {
+        const data = await response.json();
+
+        throw new Error(data.message || "Failed to submit review");
     }
 
-    return reviewResponse.json();
+    return await response.json();
 }

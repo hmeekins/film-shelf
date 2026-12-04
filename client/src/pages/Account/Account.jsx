@@ -73,13 +73,12 @@ function Account() {
                     <div className={styles.accountActions}>
                         <Button to="/account/change-password"> Change Password </Button>
 
-                        <button
-                            type="button"
-                            className={styles.deleteButton}
+                        <Button
+                            variant="danger"
                             onClick={() => setShowDeleteForm(true)}
                         >
                             Delete Account
-                        </button>
+                        </Button>
                     </div>
                 </div>
             </div>

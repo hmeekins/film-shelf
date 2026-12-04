@@ -74,26 +74,6 @@
     margin-top: 2rem;
 }
 
-.accountActions button {
-    padding: 0.75rem 1.5rem;
-    border: none;
-    border-radius: 6px;
-    background-color: var(--color-accent);
-    color: var(--color-surface);
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.accountActions button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-.accountActions .deleteButton {
-    background-color: var(--color-error);
-    color: white;
-}
-
 .sectionHeader {
     display: flex;
     justify-content: space-between;

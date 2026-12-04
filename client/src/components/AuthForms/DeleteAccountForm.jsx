@@ -155,15 +155,15 @@ function DeleteAccountForm({ onClose }) {
                         )}
                     </div>
 
-                    <button
+                    <Button
                         type="submit"
-                        className={deleteStyles.deleteButton}
+                        variant="danger"
                         disabled={submitting}
                     >
                         {submitting
                             ? "Deleting Account..."
                             : "Delete Account"}
-                    </button>
+                    </Button>
 
                     {serverError && (
                         <p className={styles.serverError}>

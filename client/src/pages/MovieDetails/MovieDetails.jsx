@@ -274,7 +274,7 @@ function MovieDetails() {
                         </Button>
 
                         <Button
-                            variant="secondary"
+                            variant="danger"
                             disabled={submitting}
                             onClick={handleDeleteReview}
                         >

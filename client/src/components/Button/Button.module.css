@@ -10,7 +10,7 @@
     text-decoration: none;
     display: inline-block;
     text-align: center;
-    transition: background-color 0.2s;
+    transition: filter 0.2s;
 }
 
 .primary {
@@ -18,17 +18,18 @@
     color: #fff;
 }
 
-.primary:hover {
-    filter: brightness(1.1);
-}
-
 .secondary {
     background-color: var(--color-surface);
     color: var(--color-text);
 }
 
-.secondary:hover {
-    filter: brightness(1.2);
+.danger {
+    background-color: var(--color-error);
+    color: #fff;
+}
+
+.button:hover:not(:disabled) {
+    filter: brightness(1.1);
 }
 
 .button:disabled {

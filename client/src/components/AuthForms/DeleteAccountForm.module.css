@@ -27,24 +27,3 @@
     color: var(--color-text-muted);
     margin: 0 0 1.5rem;
 }
-
-.deleteButton {
-    background-color: var(--color-error);
-    color: white;
-    border: none;
-    border-radius: 8px;
-    padding: 0.6rem 1rem;
-    font-size: 1rem;
-    font-weight: bold;
-    cursor: pointer;
-    transition: transform 0.2s;
-}
-
-.deleteButton:hover:not(:disabled) {
-    transform: translateY(-2px);
-}
-
-.deleteButton:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
