@@ -8,6 +8,7 @@ const connectDB = require("./models/db");
 const Movie = require("./models/Movie");
 const Review = require("./models/Review");
 const User = require("./models/User");
+const Watchlist = require("./models/Watchlist");
 const { getTmdbMovie } = require("./services/tmdbService");
 
 const movieIds = [

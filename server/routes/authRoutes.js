@@ -2,8 +2,6 @@
 
 const express = require("express");
 const multer = require("multer");
-const path = require("path");
-const crypto = require("crypto");
 const requireAuth = require("../middleware/requireAuth");
 
 const {
@@ -18,31 +16,14 @@ const {
 
 const router = express.Router();
 
-const storage = multer.diskStorage({
-    destination: "uploads/",
-    filename: (req, file, cb) => {
-        const extension = path.extname(file.originalname).toLowerCase();
-        cb(null, `${crypto.randomUUID()}${extension}`);
-    }
-});
-
 const upload = multer({
-    storage,
+    dest: "uploads/",
     limits: {
         fileSize: 2 * 1024 * 1024
     },
     fileFilter: (req, file, cb) => {
-        const allowedTypes = [
-            "image/jpeg",
-            "image/png",
-            "image/webp"
-        ];
-
-        if (allowedTypes.includes(file.mimetype)) {
-            cb(null, true);
-        } else {
-            cb(null, false);
-        }
+        const allowed = ["image/jpeg", "image/png", "image/webp"];
+        cb(null, allowed.includes(file.mimetype));
     }
 });
 
