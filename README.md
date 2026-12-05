@@ -4,6 +4,12 @@ FilmShelf is a full-stack movie review and collection platform built using the M
 
 The application integrates with The Movie Database (TMDB) API to retrieve movie information, posters, and search results while using MongoDB to store user accounts, reviews, movie records, and watchlists.
 
+## Images
+<img width="1905" height="935" alt="film-shelf-home" src="https://github.com/user-attachments/assets/6d0f9baf-4d65-487f-ace1-28d4b1936b8f" />
+<img width="1918" height="930" alt="film-shelf-watchlist" src="https://github.com/user-attachments/assets/0914184b-cc91-49f6-808b-077863993400" />
+<img width="1902" height="940" alt="film-shelf-my-movies" src="https://github.com/user-attachments/assets/fce2df8e-80c4-425d-b137-c428d50d85f0" />
+<img width="1895" height="935" alt="film-shelf-browse" src="https://github.com/user-attachments/assets/11830f98-ed3a-478d-832a-a9769fb018ef" />
+
 ## Features
 
 - Browse popular movies and search for movies using the TMDB API.
